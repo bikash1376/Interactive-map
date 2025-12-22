@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, AlertCircle, ExternalLink, BookOpen, Video, FileText, Plus } from "lucide-react";
+import { Loader2, AlertCircle, ExternalLink, BookOpen, Video, FileText, Plus, ArrowUpFromDot } from "lucide-react";
 import {
   ReactFlow,
   Controls,
@@ -50,6 +50,7 @@ type MapNodeData = LearningNode & {
   expanding?: boolean;
   [key: string]: unknown;
 };
+
 const MapNode = ({ data }: NodeProps<Node<MapNodeData>>) => {
   const [open, setOpen] = useState(false);
 
@@ -64,88 +65,102 @@ const MapNode = ({ data }: NodeProps<Node<MapNodeData>>) => {
 
   const getIcon = (type: string) => {
     switch (type) {
-      case "article": return <FileText className="w-3 h-3" />;
-      case "video": return <Video className="w-3 h-3" />;
-      case "book": return <BookOpen className="w-3 h-3" />;
+      case "article": return <FileText className="w-4 h-4" />;
+      case "video": return <Video className="w-4 h-4" />;
+      case "book": return <BookOpen className="w-4 h-4" />;
       default: return null;
     }
   };
 
   return (
     <>
-      <Handle type="target" position={Position.Top} className="w-2 h-2" />
+      <Handle type="target" position={Position.Left} className="w-4 h-4 !bg-muted-foreground" />
       <div
         onClick={() => setOpen(true)}
-        className="cursor-pointer rounded-lg border-2 bg-card text-card-foreground p-3 shadow-sm hover:shadow-md transition-shadow min-w-48"
+        className="cursor-pointer rounded-2xl border border-border/60 bg-card/95 backdrop-blur-sm text-card-foreground p-5 shadow-xl hover:shadow-2xl hover:border-primary/50 transition-all w-[450px]"
       >
-        <div className="flex items-center justify-between mb-1">
-          <h4 className="font-semibold text-sm truncate pr-2">{data.label}</h4>
-          <Badge variant="outline" className={`text-xs ${getLevelColor(data.level)}`}>
+        <div className="flex items-center justify-between mb-3">
+          <h4 className="font-bold text-xl truncate pr-3">{data.label}</h4>
+          <Badge variant="outline" className={`text-sm px-3 py-1 ${getLevelColor(data.level)}`}>
             {data.level}
           </Badge>
         </div>
-        <p className="text-xs text-muted-foreground line-clamp-2">{data.description}</p>
-        {/* Expand button */}
+        <p className="text-base text-muted-foreground line-clamp-3 leading-relaxed">{data.description}</p>
+        
         <button
           onClick={(e) => {
             e.stopPropagation();
             data.onExpand?.(data);
           }}
-          className="absolute -right-3 -top-3 bg-primary text-primary-foreground rounded-full p-1 shadow hover:scale-105 transition-transform"
+          className="absolute -right-4 top-1/2 -translate-y-1/2 bg-primary text-primary-foreground rounded-full p-2 shadow-lg hover:scale-110 hover:bg-primary/90 transition-all z-10"
+          title="Expand topic"
         >
-          {data.expanding ? <Loader2 className="h-3 w-3 animate-spin" /> : <Plus className="h-3 w-3" />}
+          {data.expanding ? <Loader2 className="h-5 w-5 animate-spin" /> : <Plus className="h-5 w-5" />}
         </button>
+
         {data.resources.length > 0 && (
-          <div className="flex gap-1 mt-2 flex-wrap">
+          <div className="flex gap-3 mt-4 flex-wrap">
             {data.resources.slice(0, 2).map((r: Resource, i: number) => (
-              <div key={i} className="flex items-center gap-1 text-xs text-blue-600 dark:text-blue-400">
+              <div key={i} className="flex items-center gap-2 text-sm text-primary/80 bg-muted/50 px-2 py-1 rounded-md">
                 {getIcon(r.type)}
-                <span className="truncate max-w-20">{r.title}</span>
+                <span className="truncate max-w-[160px]">{r.title}</span>
               </div>
             ))}
             {data.resources.length > 2 && (
-              <span className="text-xs text-muted-foreground">+{data.resources.length - 2}</span>
+              <span className="text-sm text-muted-foreground self-center">+{data.resources.length - 2}</span>
             )}
           </div>
         )}
       </div>
-      <Handle type="source" position={Position.Bottom} className="w-2 h-2" />
+      <Handle type="source" position={Position.Right} className="w-4 h-4 !bg-primary" />
 
       {/* Sheet for details */}
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent className="w-full sm:max-w-lg">
-          <SheetHeader>
-            <SheetTitle className="flex items-center gap-2">
-              {data.label}
-              <Badge variant="outline" className={getLevelColor(data.level)}>
+        <SheetContent className="w-full sm:max-w-md overflow-y-auto p-6">
+          <SheetHeader className="mb-6 space-y-2">
+            <div className="flex items-start justify-between gap-2">
+               <SheetTitle className="text-xl font-bold leading-tight">
+                {data.label}
+              </SheetTitle>
+              <Badge variant="outline" className={`shrink-0 text-xs px-2 py-0.5 ${getLevelColor(data.level)}`}>
                 {data.level}
               </Badge>
-            </SheetTitle>
-            <SheetDescription>{data.description}</SheetDescription>
+            </div>
+            <SheetDescription className="text-sm text-muted-foreground leading-relaxed">
+              {data.description}
+            </SheetDescription>
           </SheetHeader>
-          <div className="mt-6 space-y-4 ml-6 mr-6">
-            <h4 className="font-medium">Learning Resources</h4>
+          
+          <div className="space-y-4">
+            <h4 className="font-semibold text-sm flex items-center gap-2 text-foreground pb-2 border-b border-border/50">
+              <BookOpen className="w-4 h-4" /> Learning Resources
+            </h4>
             {data.resources.length > 0 ? (
-              <ul className="space-y-2">
+              <ul className="grid gap-3">
                 {data.resources.map((res: Resource, i: number) => (
-                  <li key={i} className="flex items-center justify-between p-2 rounded border bg-muted/50">
-                    <div className="flex items-center gap-2">
-                      {getIcon(res.type)}
-                      <span className="text-sm font-medium">{res.title}</span>
+                  <li key={i} className="group flex items-start justify-between p-3 rounded-lg border border-border/40 bg-card hover:bg-muted/50 transition-colors">
+                    <div className="flex items-start gap-3 overflow-hidden">
+                      <div className="mt-0.5 p-1.5 rounded-md bg-muted text-muted-foreground group-hover:text-primary transition-colors">
+                        {getIcon(res.type)}
+                      </div>
+                      <div className="flex flex-col gap-0.5 min-w-0">
+                        <span className="text-sm font-medium truncate pr-2">{res.title}</span>
+                        <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">{res.type}</span>
+                      </div>
                     </div>
                     <a
                       href={res.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-blue-600 dark:text-blue-400 hover:underline text-xs flex items-center gap-1"
+                      className="shrink-0 text-xs font-medium bg-primary/10 text-primary px-2.5 py-1.5 rounded-md hover:bg-primary/20 transition-colors flex items-center gap-1.5"
                     >
-                      Open <ExternalLink className="w-3 h-3" />
+                      Visit <ExternalLink className="w-3 h-3" />
                     </a>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-muted-foreground">No resources listed.</p>
+              <p className="text-sm text-muted-foreground italic">No specific resources listed.</p>
             )}
           </div>
         </SheetContent>
@@ -164,12 +179,11 @@ export default function ReactFlowMap() {
   const [genDuration, setGenDuration] = useState<number>(0);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const startTimeRef = useRef<number>(0);
+  const [showHint, setShowHint] = useState(false);
 
   // React Flow state
   const [nodes, setNodes, onNodesChange] = useNodesState<Node<MapNodeData>>([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
-
-  // Nodes & edges will be kept in local state via useNodesState/useEdgesState. On layout we update these states directly.
 
   // Auto-layout with dagre
   const onLayout = useCallback(() => {
@@ -177,11 +191,11 @@ export default function ReactFlowMap() {
 
     import("dagre").then((dagre) => {
       const g = new dagre.graphlib.Graph();
-      g.setGraph({ rankdir: "TB", nodesep: 100, ranksep: 150 });
+      g.setGraph({ rankdir: "LR", nodesep: 80, ranksep: 250 }); // Left-to-Right layout
       g.setDefaultEdgeLabel(() => ({}));
 
       map.nodes.forEach((node) => {
-        g.setNode(node.id, { width: 220, height: 100 });
+        g.setNode(node.id, { width: 480, height: 220 }); // Adjusted for much bigger node size (450+padding)
       });
       map.edges.forEach((edge) => {
         g.setEdge(edge.source, edge.target);
@@ -208,9 +222,9 @@ export default function ReactFlowMap() {
           id: `${e.source}-${e.target}`,
           source: e.source,
           target: e.target,
-          type: "bezier",
-          style: { strokeWidth: 2 },
-          animated: false,
+          type: "bezier", // Basic bezier works best usually
+          style: { strokeWidth: 3, stroke: 'var(--primary)' }, // Fixed stroke color
+          animated: true,
         }))
       );
     });
@@ -243,8 +257,8 @@ export default function ReactFlowMap() {
         source: prefix + se.source,
         target: prefix + se.target,
         type: "bezier",
-        style: { strokeWidth: 2 },
-        animated: false,
+        style: { strokeWidth: 3, stroke: 'var(--primary)' },
+        animated: true,
       }));
 
       // Find root nodes (nodes that are not targets of any edge in the subMap)
@@ -260,8 +274,8 @@ export default function ReactFlowMap() {
           source: n.id,
           target: rootId,
           type: "bezier",
-          style: { strokeWidth: 2 },
-          animated: false,
+          style: { strokeWidth: 3, stroke: 'var(--primary)' },
+          animated: true,
         });
       });
 
@@ -278,7 +292,13 @@ export default function ReactFlowMap() {
 
   // Run layout when map loads or updates
   useEffect(() => {
-    if (map) onLayout();
+    if (map) {
+        onLayout();
+        // Show hint briefly after map generates
+        setShowHint(true);
+        const timer = setTimeout(() => setShowHint(false), 6000);
+        return () => clearTimeout(timer);
+    }
   }, [map, onLayout]);
 
   const generateMap = async () => {
@@ -296,6 +316,7 @@ export default function ReactFlowMap() {
     }, 100);
     setError(null);
     setMap(null);
+    setShowHint(false);
 
     try {
       const res = await fetch("/api/generate-map", {
@@ -323,40 +344,57 @@ export default function ReactFlowMap() {
   };
 
   return (
-    <div className="flex flex-col h-screen bg-muted/40">
-      {/* Header */}
-      <header className="border-b bg-background p-4">
-        <div className="max-w-4xl mx-auto flex gap-3 items-center">
-            
-          <Input
-            placeholder="e.g. Web Development, Quantum Physics..."
-            value={topic}
-            onChange={(e) => setTopic(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && generateMap()}
-            disabled={loading}
-            className="flex-1"
-          />
-          <Button onClick={generateMap} disabled={loading}>
-            
-            {loading ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+    <div className="flex flex-col h-screen bg-background relative selection:bg-primary/20">
+      {/* Floating Navbar / Search Bar */}
+      <header className="absolute top-0 left-0 right-0 z-50 p-6 flex justify-center pointer-events-none">
+        <div className="w-full max-w-5xl flex items-center gap-4 pointer-events-auto">
+          {/* Logo / Brand */}
+          <div 
+            className="hidden md:flex items-center gap-3 mr-6 cursor-pointer hover:opacity-80 transition-opacity"
+            onClick={() => window.location.reload()}
+          >
+             {/* eslint-disable-next-line @next/next/no-img-element */}
+             {/* <img src="/interactive-map-logo.png" alt="Logo" className="w-12 h-12 object-contain rounded-xl shadow-sm" /> */}
+             <span className="text-2xl tracking-tighter text-foreground font-[family-name:var(--font-bricolage)] font-bold">
+               Interactive Map
+             </span>
+          </div>
 
-              </>
-            ) : (
-              "Generate Map"
-            )}
-          </Button>
-          <ModeToggle />
+          <div className={`flex-1 flex items-center gap-2 shadow-md rounded-full bg-card/80 backdrop-blur-xl border border-border/60 p-2 transition-all hover:bg-card/95 hover:shadow-lg focus-within:ring-4 focus-within:ring-primary/10 ${!map && !loading ? 'animate-pulse' : ''}`}>
+            <Input
+              placeholder="What do you want to learn today?"
+              value={topic}
+              onChange={(e) => setTopic(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && generateMap()}
+              disabled={loading}
+              className="flex-1 border-none bg-transparent shadow-none h-10 px-4 text-lg placeholder:text-muted-foreground/60 focus-visible:ring-0"
+            />
+            <Button 
+              onClick={generateMap} 
+              disabled={loading} 
+              size="lg"
+              className="rounded-full px-8 h-10 transition-all hover:scale-[1.02] active:scale-[0.98] font-semibold text-primary-foreground bg-primary hover:bg-primary/90 shadow-sm"
+            >
+              {loading ? (
+                <Loader2 className="h-5 w-5 animate-spin" />
+              ) : (
+                "Generate"
+              )}
+            </Button>
+          </div>
+          
+          <div className="ml-4 pointer-events-auto">
+             <ModeToggle />
+          </div>
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="flex-1 relative touch-pan-y overflow-hidden">
+      {/* Main Content Area */}
+      <main className="flex-1 relative touch-pan-y overflow-hidden h-full w-full">
         {error && (
-          <div className="absolute top-4 left-1/2 -translate-x-1/2 z-10">
-            <Card className="bg-destructive/10 border-destructive">
-              <CardContent className="flex items-center gap-2 p-3 text-destructive text-sm">
+          <div className="absolute top-24 left-1/2 -translate-x-1/2 z-40 animate-in slide-in-from-top-4 fade-in">
+            <Card className="bg-destructive/10 border-destructive backdrop-blur-sm">
+              <CardContent className="flex items-center gap-2 p-3 text-destructive text-sm font-medium">
                 <AlertCircle className="h-4 w-4" />
                 {error}
               </CardContent>
@@ -365,37 +403,90 @@ export default function ReactFlowMap() {
         )}
 
         {loading && !map ? (
-          <div className="flex items-center justify-center h-full text-muted-foreground">
-            <p className="text-lg">
-              Generating… {genDuration >= 1000 ? (genDuration / 1000).toFixed(1) + 's' : genDuration + 'ms'}
-            </p>
+           <div className="absolute inset-0 flex flex-col items-center justify-center bg-background/50 backdrop-blur-sm z-30">
+             <div className="flex flex-col items-center gap-4 p-8 animate-in fade-in zoom-in duration-500">
+                <Loader2 className="h-12 w-12 text-primary animate-spin" />
+                <p className="text-xl font-medium text-muted-foreground animate-pulse font-[family-name:var(--font-bricolage)]">
+                   {genDuration > 8000 ? "Generating..." : "Analysing..."}
+                </p>
+                <p className="text-sm text-muted-foreground/60">
+                  {genDuration >= 1000 ? (genDuration / 1000).toFixed(1) + 's' : genDuration + 'ms'}
+                </p>
+             </div>
+           </div>
+        ) : null}
+
+        {map ? (
+          <div className="absolute inset-0 z-0 animate-in fade-in duration-700">
+            <ReactFlow
+              nodes={nodes}
+              edges={edges}
+              nodesDraggable={true}
+              panOnScroll={true}
+              panOnDrag={true}
+              zoomOnPinch={true}
+              zoomOnScroll={true}
+              zoomOnDoubleClick={true}
+              defaultEdgeOptions={{ type: "bezier", style: { strokeWidth: 3, stroke: 'var(--primary)' }, animated: true }}
+              onNodesChange={onNodesChange}
+              onEdgesChange={onEdgesChange}
+              nodeTypes={nodeTypes}
+              fitView
+              className="bg-transparent"
+            >
+              <Controls className="!bg-background/80 !border-border/40 !backdrop-blur-md !shadow-none !m-4 [&>button]:!border-border/40 [&>button:hover]:!bg-primary/20 [&>button]:!text-foreground/70" />
+              <Background gap={30} size={1} color="currentColor" className="text-muted-foreground/20" />
+            </ReactFlow>
+            
+            {showHint && (
+               <div className="absolute bottom-10 left-1/2 -translate-x-1/2 z-50 animate-in slide-in-from-bottom-4 fade-in duration-1000 delay-500 pointer-events-none">
+                  <div className="flex flex-col items-center gap-2 text-primary">
+<ArrowUpFromDot className="w-8 h-8 animate-bounce" />
+                    <span className="text-sm font-semibold bg-background/80 backdrop-blur px-3 py-1 rounded-full border border-primary/20 shadow-lg">
+                      Click a topic to expand
+                    </span>
+                    {/* <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="40"
+                        height="40"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="animate-bounce"
+                    >
+                        <path d="M12 5v13M5 12l7 7 7-7" />
+                    </svg> */}
+                  </div>
+               </div>
+            )}
           </div>
-        ) : map ? (
-          <ReactFlow
-            nodes={nodes}
-            edges={edges}
-            nodesDraggable={true}
-            panOnScroll={true}
-            panOnDrag={true}
-            zoomOnPinch={true}
-            zoomOnScroll={true}
-            zoomOnDoubleClick={true}
-            defaultEdgeOptions={{ type: "bezier", style: { strokeWidth: 2 } }}
-            onNodesChange={onNodesChange}
-            onEdgesChange={onEdgesChange}
-            nodeTypes={nodeTypes}
-            fitView
-            className="bg-muted/20"
-          >
-            <Controls/>
-            <Background gap={12} size={1} />
-          </ReactFlow>
-        ) : (
-          <div className="flex items-center justify-center h-full text-muted-foreground">
-            <p className="text-lg">Enter a topic to generate your learning map</p>
+        ) : !loading ? (
+          /* Hero Section (Empty State) */
+          <div className="absolute inset-0 flex flex-col items-center justify-center p-4 text-center z-10 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-primary/5 via-background to-background">
+             <div className="max-w-3xl space-y-6 animate-in slide-in-from-bottom-8 fade-in duration-1000">
+                <div className="inline-flex items-center justify-center p-2 bg-primary/10 rounded-full mb-4 ring-1 ring-primary/20">
+                   <span className="px-3 py-1 text-xs font-semibold text-primary tracking-wide uppercase font-[family-name:var(--font-bricolage)]">
+                     AI-Powered Learning
+                   </span>
+                </div>
+                <h1 className="text-5xl md:text-7xl font-[family-name:var(--font-bricolage)] font-extrabold tracking-tight text-foreground bg-clip-text text-transparent bg-gradient-to-b from-foreground to-foreground/60">
+                   Master Any Topic <br/>
+                   <span className="text-primary block mt-2">Visually.</span>
+                </h1>
+                <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+                   Enter a subject above to instantly generate an interactive roadmap. 
+                   Explore structured paths, curated resources, and track your progress in one minimal interface.
+                </p>
+                
+                {/* Visual decorative elements */}
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/5 rounded-full blur-3xl -z-10 animate-pulse duration-[5000ms]"></div>
+             </div>
           </div>
-        )}
+        ) : null}
       </main>
     </div>
   );
-}
+};
