@@ -64,88 +64,102 @@ const MapNode = ({ data }: NodeProps<Node<MapNodeData>>) => {
 
   const getIcon = (type: string) => {
     switch (type) {
-      case "article": return <FileText className="w-3 h-3" />;
-      case "video": return <Video className="w-3 h-3" />;
-      case "book": return <BookOpen className="w-3 h-3" />;
+      case "article": return <FileText className="w-4 h-4" />;
+      case "video": return <Video className="w-4 h-4" />;
+      case "book": return <BookOpen className="w-4 h-4" />;
       default: return null;
     }
   };
 
   return (
     <>
-      <Handle type="target" position={Position.Top} className="w-2 h-2" />
+      <Handle type="target" position={Position.Left} className="w-4 h-4 !bg-muted-foreground" />
       <div
         onClick={() => setOpen(true)}
-        className="cursor-pointer rounded-lg border-2 bg-card text-card-foreground p-3 shadow-sm hover:shadow-md transition-shadow min-w-48"
+        className="cursor-pointer rounded-2xl border-2 bg-card/95 backdrop-blur-sm text-card-foreground p-5 shadow-xl hover:shadow-2xl hover:border-primary/50 transition-all w-[450px]"
       >
-        <div className="flex items-center justify-between mb-1">
-          <h4 className="font-semibold text-sm truncate pr-2">{data.label}</h4>
-          <Badge variant="outline" className={`text-xs ${getLevelColor(data.level)}`}>
+        <div className="flex items-center justify-between mb-3">
+          <h4 className="font-bold text-xl truncate pr-3">{data.label}</h4>
+          <Badge variant="outline" className={`text-sm px-3 py-1 ${getLevelColor(data.level)}`}>
             {data.level}
           </Badge>
         </div>
-        <p className="text-xs text-muted-foreground line-clamp-2">{data.description}</p>
-        {/* Expand button */}
+        <p className="text-base text-muted-foreground line-clamp-3 leading-relaxed">{data.description}</p>
+        
         <button
           onClick={(e) => {
             e.stopPropagation();
             data.onExpand?.(data);
           }}
-          className="absolute -right-3 -top-3 bg-primary text-primary-foreground rounded-full p-1 shadow hover:scale-105 transition-transform"
+          className="absolute -right-4 top-1/2 -translate-y-1/2 bg-primary text-primary-foreground rounded-full p-2 shadow-lg hover:scale-110 hover:bg-primary/90 transition-all z-10"
+          title="Expand topic"
         >
-          {data.expanding ? <Loader2 className="h-3 w-3 animate-spin" /> : <Plus className="h-3 w-3" />}
+          {data.expanding ? <Loader2 className="h-5 w-5 animate-spin" /> : <Plus className="h-5 w-5" />}
         </button>
+
         {data.resources.length > 0 && (
-          <div className="flex gap-1 mt-2 flex-wrap">
+          <div className="flex gap-3 mt-4 flex-wrap">
             {data.resources.slice(0, 2).map((r: Resource, i: number) => (
-              <div key={i} className="flex items-center gap-1 text-xs text-blue-600 dark:text-blue-400">
+              <div key={i} className="flex items-center gap-2 text-sm text-primary/80 bg-muted/50 px-2 py-1 rounded-md">
                 {getIcon(r.type)}
-                <span className="truncate max-w-20">{r.title}</span>
+                <span className="truncate max-w-[160px]">{r.title}</span>
               </div>
             ))}
             {data.resources.length > 2 && (
-              <span className="text-xs text-muted-foreground">+{data.resources.length - 2}</span>
+              <span className="text-sm text-muted-foreground self-center">+{data.resources.length - 2}</span>
             )}
           </div>
         )}
       </div>
-      <Handle type="source" position={Position.Bottom} className="w-2 h-2" />
+      <Handle type="source" position={Position.Right} className="w-4 h-4 !bg-primary" />
 
       {/* Sheet for details */}
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent className="w-full sm:max-w-lg">
-          <SheetHeader>
-            <SheetTitle className="flex items-center gap-2">
-              {data.label}
-              <Badge variant="outline" className={getLevelColor(data.level)}>
+        <SheetContent className="w-full sm:max-w-md overflow-y-auto p-6">
+          <SheetHeader className="mb-6 space-y-2">
+            <div className="flex items-start justify-between gap-2">
+               <SheetTitle className="text-xl font-bold leading-tight">
+                {data.label}
+              </SheetTitle>
+              <Badge variant="outline" className={`shrink-0 text-xs px-2 py-0.5 ${getLevelColor(data.level)}`}>
                 {data.level}
               </Badge>
-            </SheetTitle>
-            <SheetDescription>{data.description}</SheetDescription>
+            </div>
+            <SheetDescription className="text-sm text-muted-foreground leading-relaxed">
+              {data.description}
+            </SheetDescription>
           </SheetHeader>
-          <div className="mt-6 space-y-4 ml-6 mr-6">
-            <h4 className="font-medium">Learning Resources</h4>
+          
+          <div className="space-y-4">
+            <h4 className="font-semibold text-sm flex items-center gap-2 text-foreground pb-2 border-b">
+              <BookOpen className="w-4 h-4" /> Learning Resources
+            </h4>
             {data.resources.length > 0 ? (
-              <ul className="space-y-2">
+              <ul className="grid gap-3">
                 {data.resources.map((res: Resource, i: number) => (
-                  <li key={i} className="flex items-center justify-between p-2 rounded border bg-muted/50">
-                    <div className="flex items-center gap-2">
-                      {getIcon(res.type)}
-                      <span className="text-sm font-medium">{res.title}</span>
+                  <li key={i} className="group flex items-start justify-between p-3 rounded-lg border bg-card hover:bg-muted/50 transition-colors">
+                    <div className="flex items-start gap-3 overflow-hidden">
+                      <div className="mt-0.5 p-1.5 rounded-md bg-muted text-muted-foreground group-hover:text-primary transition-colors">
+                        {getIcon(res.type)}
+                      </div>
+                      <div className="flex flex-col gap-0.5 min-w-0">
+                        <span className="text-sm font-medium truncate pr-2">{res.title}</span>
+                        <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">{res.type}</span>
+                      </div>
                     </div>
                     <a
                       href={res.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-blue-600 dark:text-blue-400 hover:underline text-xs flex items-center gap-1"
+                      className="shrink-0 text-xs font-medium bg-primary/10 text-primary px-2.5 py-1.5 rounded-md hover:bg-primary/20 transition-colors flex items-center gap-1.5"
                     >
-                      Open <ExternalLink className="w-3 h-3" />
+                      Visit <ExternalLink className="w-3 h-3" />
                     </a>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-muted-foreground">No resources listed.</p>
+              <p className="text-sm text-muted-foreground italic">No specific resources listed.</p>
             )}
           </div>
         </SheetContent>
@@ -177,11 +191,11 @@ export default function ReactFlowMap() {
 
     import("dagre").then((dagre) => {
       const g = new dagre.graphlib.Graph();
-      g.setGraph({ rankdir: "TB", nodesep: 100, ranksep: 150 });
+      g.setGraph({ rankdir: "LR", nodesep: 80, ranksep: 250 }); // Left-to-Right layout
       g.setDefaultEdgeLabel(() => ({}));
 
       map.nodes.forEach((node) => {
-        g.setNode(node.id, { width: 220, height: 100 });
+        g.setNode(node.id, { width: 480, height: 220 }); // Adjusted for much bigger node size (450+padding)
       });
       map.edges.forEach((edge) => {
         g.setEdge(edge.source, edge.target);
@@ -208,9 +222,9 @@ export default function ReactFlowMap() {
           id: `${e.source}-${e.target}`,
           source: e.source,
           target: e.target,
-          type: "bezier",
-          style: { strokeWidth: 2 },
-          animated: false,
+          type: "bezier", // Basic bezier works best usually
+          style: { strokeWidth: 3, stroke: 'var(--primary)' }, // Fixed stroke color
+          animated: true,
         }))
       );
     });
@@ -243,8 +257,8 @@ export default function ReactFlowMap() {
         source: prefix + se.source,
         target: prefix + se.target,
         type: "bezier",
-        style: { strokeWidth: 2 },
-        animated: false,
+        style: { strokeWidth: 3, stroke: 'var(--primary)' },
+        animated: true,
       }));
 
       // Find root nodes (nodes that are not targets of any edge in the subMap)
@@ -260,8 +274,8 @@ export default function ReactFlowMap() {
           source: n.id,
           target: rootId,
           type: "bezier",
-          style: { strokeWidth: 2 },
-          animated: false,
+          style: { strokeWidth: 3, stroke: 'var(--primary)' },
+          animated: true,
         });
       });
 
@@ -380,7 +394,7 @@ export default function ReactFlowMap() {
             zoomOnPinch={true}
             zoomOnScroll={true}
             zoomOnDoubleClick={true}
-            defaultEdgeOptions={{ type: "bezier", style: { strokeWidth: 2 } }}
+            defaultEdgeOptions={{ type: "bezier", style: { strokeWidth: 3, stroke: 'var(--primary)' }, animated: true }}
             onNodesChange={onNodesChange}
             onEdgesChange={onEdgesChange}
             nodeTypes={nodeTypes}
@@ -388,7 +402,7 @@ export default function ReactFlowMap() {
             className="bg-muted/20"
           >
             <Controls/>
-            <Background gap={12} size={1} />
+            <Background gap={24} size={2} />
           </ReactFlow>
         ) : (
           <div className="flex items-center justify-center h-full text-muted-foreground">
@@ -398,4 +412,4 @@ export default function ReactFlowMap() {
       </main>
     </div>
   );
-}
+};

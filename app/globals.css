@@ -163,21 +163,22 @@
   --shadow-2xl: var(--shadow-2xl);
 }
 
+
 .react-flow__controls {
-  background: hsl(var(--card));
-  border: 1px solid hsl(var(--border));
+  background: var(--card);
+  border: 1px solid var(--border);
   border-radius: 0.5rem;
 }
 
 .react-flow__controls-button {
-  background: hsl(var(--card));
-  color: hsl(var(--card-foreground));
-  border-bottom: 1px solid hsl(var(--border));
+  background: var(--card);
+  color: var(--card-foreground);
+  border-bottom: 1px solid var(--border);
 }
 
 .react-flow__controls-button:hover {
-  background: hsl(var(--accent));
-  color: hsl(var(--accent-foreground));
+  background: var(--accent);
+  color: var(--accent-foreground);
 }
 
 .react-flow__controls-button svg {
@@ -185,9 +186,14 @@
 }
 
 .react-flow__background {
-  background: hsl(var(--background));
+  background: var(--background);
 }
 
 .react-flow__edge-path {
-  stroke: hsl(var(--border));
+  stroke: var(--border);
+}
+
+.react-flow__attribution {
+  background: transparent !important;
+  color: var(--muted-foreground);
 }
